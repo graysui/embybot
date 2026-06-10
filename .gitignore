@@ -5,9 +5,12 @@
 __pycache__/
 *.py[cod]
 .venv/
+.tools/
 .pytest_cache/
 .coverage
 htmlcov/
+runtime/
+dist/
 
 # C# / .NET 编译产物
 bin/

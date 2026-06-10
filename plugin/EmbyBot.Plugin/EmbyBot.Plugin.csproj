@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>EmbyBot.Plugin</AssemblyName>
+    <RootNamespace>EmbyBot.Plugin</RootNamespace>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 版本与目标 Emby Server 4.9.1.90 保持一致。 -->
+    <PackageReference
+      Include="MediaBrowser.Server.Core"
+      Version="4.9.1.90"
+      ExcludeAssets="runtime"
+      PrivateAssets="all" />
+  </ItemGroup>
+</Project>
+
