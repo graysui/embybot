@@ -21,7 +21,7 @@
 
 | 文件 | 用途 |
 |---|---|
-| `embybot-linux-v0.1.1.zip` | 推荐，Linux 通知服务完整安装包 |
+| `embybot-linux-v0.1.2.zip` | 推荐，Linux 通知服务完整安装包 |
 | `EmbyBot.Plugin.dll` | Emby 插件 |
 | `SHA256SUMS.txt` | 可选，用于检查下载文件是否完整 |
 
@@ -31,11 +31,11 @@
 
 ```bash
 # 下载预构建安装包
-wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.1.zip
+wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.2.zip
 
 # 解压并进入安装包目录
-unzip embybot-linux-v0.1.1.zip
-cd embybot-linux-v0.1.1
+unzip embybot-linux-v0.1.2.zip
+cd embybot-linux-v0.1.2
 
 # 生成共享密钥，保存屏幕上输出的内容
 python3 generate_shared_key.py
@@ -65,7 +65,7 @@ sudo bash install.sh
 curl http://127.0.0.1:8765/health
 ```
 
-看到 `{"status":"ok","version":"0.1.1"}` 表示服务正常。
+看到 `{"status":"ok","version":"0.1.2"}` 表示服务正常。
 
 安装脚本会把 Python 程序注册成 `systemd` 服务：它会在后台持续运行、开机自动启动，
 意外退出后等待 5 秒自动重启。关闭 SSH 窗口不会影响服务。

@@ -121,6 +121,16 @@ async def rebuild_playback_session(
 
     first = events[0]
     latest = events[-1]
+    # Emby 在停止事件触发时可能已经清空 NowPlayingItem。
+    # 从最近一个仍带媒体信息的事件补齐，避免停止事件被误判为无效。
+    media_event = next(
+        (
+            item
+            for item in reversed(events)
+            if item.item_id is not None and item.item_name is not None
+        ),
+        first,
+    )
     account = await get_or_create_account(db, latest)
     trajectory = calculate_trajectory(events)
     session = await db.get(PlaybackSession, play_session_id)
@@ -134,14 +144,30 @@ async def rebuild_playback_session(
         "device_name": latest.device_name,
         "client_name": latest.client_name,
         "remote_ip": latest.remote_ip,
-        "item_id": latest.item_id or "",
-        "item_name": latest.item_name or "",
-        "item_type": latest.item_type,
-        "series_name": latest.series_name,
-        "season_number": latest.season_number,
-        "episode_number": latest.episode_number,
-        "production_year": latest.production_year,
-        "runtime_ticks": latest.runtime_ticks,
+        "item_id": latest.item_id or media_event.item_id or f"unknown:{play_session_id}",
+        "item_name": latest.item_name or media_event.item_name or "未知媒体",
+        "item_type": latest.item_type or media_event.item_type,
+        "series_name": latest.series_name or media_event.series_name,
+        "season_number": (
+            latest.season_number
+            if latest.season_number is not None
+            else media_event.season_number
+        ),
+        "episode_number": (
+            latest.episode_number
+            if latest.episode_number is not None
+            else media_event.episode_number
+        ),
+        "production_year": (
+            latest.production_year
+            if latest.production_year is not None
+            else media_event.production_year
+        ),
+        "runtime_ticks": (
+            latest.runtime_ticks
+            if latest.runtime_ticks is not None
+            else media_event.runtime_ticks
+        ),
         "current_position_ticks": latest.position_ticks or 0,
         "playback_rate": latest.playback_rate,
         "is_paused": latest.is_paused,

@@ -214,13 +214,13 @@ HhHkExampleBase64KeyDoNotUseThisValue1234567890=
 
 ```bash
 # 下载 GitHub Release 中已经构建好的 Linux 安装包
-wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.1.zip
+wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.2.zip
 
 # 解压安装包
-unzip embybot-linux-v0.1.1.zip
+unzip embybot-linux-v0.1.2.zip
 
 # 进入解压后的目录
-cd embybot-linux-v0.1.1
+cd embybot-linux-v0.1.2
 ```
 
 目录中已经包含 Python wheel、systemd 服务和安装脚本。
@@ -362,7 +362,7 @@ curl http://127.0.0.1:8765/health
 正常返回：
 
 ```json
-{"status":"ok","version":"0.1.1"}
+{"status":"ok","version":"0.1.2"}
 ```
 
 ## 六、检查网络和防火墙
@@ -404,7 +404,7 @@ curl http://通知服务器公网IP:8765/health
 如果返回：
 
 ```json
-{"status":"ok","version":"0.1.1"}
+{"status":"ok","version":"0.1.2"}
 ```
 
 说明两台服务器网络已经打通。

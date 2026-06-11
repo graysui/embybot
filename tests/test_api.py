@@ -120,6 +120,10 @@ async def test_full_encrypted_playback_pipeline(
             ticks(20, 15),
         ),
     ]
+    # Emby 在停止瞬间可能已经清空媒体信息，服务应沿用前面的播放资料。
+    events[-1].item_id = None
+    events[-1].item_name = None
+    events[-1].runtime_ticks = None
 
     async with app.router.lifespan_context(app):
         async with AsyncClient(
@@ -142,6 +146,9 @@ async def test_full_encrypted_playback_pipeline(
             segments = list(result.scalars())
 
         assert session.status == "completed"
+        assert session.item_id == "item-1"
+        assert session.item_name == "测试电影"
+        assert session.runtime_ticks == ticks(120)
         assert [item.kind for item in segments] == ["watched", "seek", "watched"]
         watched_ticks = sum(
             item.end_ticks - item.start_ticks for item in segments if item.kind == "watched"

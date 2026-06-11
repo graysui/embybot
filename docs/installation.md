@@ -29,9 +29,9 @@ sudo apt install -y python3 python3-venv python3-pip wget unzip curl
 下载并解压：
 
 ```bash
-wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.1.zip
-unzip embybot-linux-v0.1.1.zip
-cd embybot-linux-v0.1.1
+wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.2.zip
+unzip embybot-linux-v0.1.2.zip
+cd embybot-linux-v0.1.2
 ```
 
 生成共享密钥：
@@ -80,7 +80,7 @@ sudo systemctl status embybot --no-pager
 健康接口返回下面内容即为成功：
 
 ```json
-{"status":"ok","version":"0.1.1"}
+{"status":"ok","version":"0.1.2"}
 ```
 
 Python 程序由 Linux 的 `systemd` 在后台管理：

@@ -91,7 +91,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return await call_next(request)
 
     @app.exception_handler(AppError)
-    async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
+    async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
+        invalid_fields = getattr(exc, "invalid_fields", [])
+        field_text = f"，字段：{', '.join(invalid_fields)}" if invalid_fields else ""
+        logger.warning(
+            "拒绝请求：code=%s path=%s client=%s%s",
+            exc.code,
+            request.url.path,
+            request.client.host if request.client else "unknown",
+            field_text,
+        )
         return JSONResponse(
             status_code=exc.status_code,
             content={"error": {"code": exc.code, "message": str(exc)}},
@@ -138,6 +147,8 @@ def run() -> None:
         level=getattr(logging, settings.log_level.upper(), logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+    # httpx 的 INFO 日志会把 Telegram Bot Token 放进请求 URL，生产环境必须关闭。
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     uvicorn.run(
         create_app(settings),
         host=settings.host,

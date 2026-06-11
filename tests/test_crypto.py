@@ -1,12 +1,19 @@
 from __future__ import annotations
 
+import base64
+import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from embybot.crypto import decrypt_event, encrypt_event
-from embybot.errors import ExpiredEnvelopeError, InvalidEnvelopeError
-from embybot.schemas import EmbyEvent, EventType
+from embybot.errors import (
+    ExpiredEnvelopeError,
+    InvalidEnvelopeError,
+    InvalidEventPayloadError,
+)
+from embybot.schemas import EmbyEvent, EncryptedEnvelope, EventType
 
 UTC = timezone.utc
 
@@ -58,3 +65,32 @@ def test_expired_envelope_is_rejected(shared_key: bytes) -> None:
             max_age_seconds=300,
             now=datetime.now(UTC),
         )
+
+
+def test_decrypted_but_invalid_event_has_separate_error(shared_key: bytes) -> None:
+    now = datetime.now(UTC)
+    event_id = "invalid-playback-1"
+    timestamp = int(now.timestamp())
+    nonce = bytes(range(12))
+    payload = {
+        "event_type": "playback_start",
+        "occurred_at": now.isoformat(),
+        "server_id": "server-1",
+    }
+    aad = f"embybot:v1:{event_id}:{timestamp}".encode()
+    ciphertext = AESGCM(shared_key).encrypt(
+        nonce,
+        json.dumps(payload).encode(),
+        aad,
+    )
+    envelope = EncryptedEnvelope(
+        event_id=event_id,
+        timestamp=timestamp,
+        nonce=base64.b64encode(nonce).decode(),
+        ciphertext=base64.b64encode(ciphertext).decode(),
+    )
+
+    with pytest.raises(InvalidEventPayloadError) as error:
+        decrypt_event(envelope, shared_key, max_age_seconds=300, now=now)
+
+    assert any("user_id" in item for item in error.value.invalid_fields)

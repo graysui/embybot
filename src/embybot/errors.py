@@ -15,3 +15,9 @@ class InvalidEnvelopeError(AppError):
 class ExpiredEnvelopeError(AppError):
     def __init__(self):
         super().__init__("请求时间戳已经过期", "expired_envelope", 401)
+
+
+class InvalidEventPayloadError(AppError):
+    def __init__(self, invalid_fields: list[str] | None = None):
+        super().__init__("事件内容格式不兼容", "invalid_event_payload", 422)
+        self.invalid_fields = invalid_fields or []

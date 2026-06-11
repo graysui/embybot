@@ -217,9 +217,13 @@ public sealed class EventDispatcher : IAsyncDisposable
                 return true;
             }
 
+            var errorCode = await ReadErrorCodeAsync(response, cancellationToken)
+                .ConfigureAwait(false);
             _logger.Warn(
-                "EmbyBot 接收端返回 HTTP {0}，事件稍后重试。",
-                (int)response.StatusCode
+                "EmbyBot 接收端返回 HTTP {0}（{1}），事件类型：{2}，稍后重试。",
+                (int)response.StatusCode,
+                DescribeError(errorCode),
+                queuedEvent.Payload.EventType
             );
         }
         catch (Exception exception) when (
@@ -231,6 +235,41 @@ public sealed class EventDispatcher : IAsyncDisposable
 
         return false;
     }
+
+    private static async Task<string?> ReadErrorCodeAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            var content = await response.Content.ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false);
+            using var document = JsonDocument.Parse(content);
+            if (
+                document.RootElement.TryGetProperty("error", out var error)
+                && error.TryGetProperty("code", out var code)
+            )
+            {
+                return code.GetString();
+            }
+            return null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string DescribeError(string? errorCode) =>
+        errorCode switch
+        {
+            "invalid_envelope" => "加密验证失败，请检查共享密钥",
+            "expired_envelope" => "请求时间过期，请校准两台服务器时间",
+            "invalid_event_payload" => "事件字段不兼容，请查看 Python 日志",
+            null or "" => "未返回错误代码",
+            _ => errorCode,
+        };
 
     private async Task PersistAsync(QueuedEvent queuedEvent, CancellationToken cancellationToken)
     {

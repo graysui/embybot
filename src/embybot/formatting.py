@@ -1,9 +1,31 @@
 from __future__ import annotations
 
 import html
+from datetime import datetime, timezone, tzinfo
 
 from embybot.db.models import PlaybackSession, TrajectorySegment
 from embybot.trajectory import TICKS_PER_SECOND
+
+UTC = timezone.utc
+
+
+def format_local_datetime(
+    value: datetime | str | None,
+    fallback: str = "未知",
+    *,
+    target_timezone: tzinfo | None = None,
+) -> str:
+    """把数据库中的 UTC 时间统一转换为服务器本地时间。"""
+
+    if value is None or value == "":
+        return fallback
+    try:
+        parsed = datetime.fromisoformat(value) if isinstance(value, str) else value
+    except ValueError:
+        return str(value)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(target_timezone).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def format_ticks(ticks: int | None) -> str:
@@ -61,9 +83,10 @@ def build_playback_message(
         ),
         f"🌐 {html.escape(session.remote_ip or '未知 IP')}",
         (
-            f"📍 {format_ticks(session.current_position_ticks)}"
+            f"📍 媒体进度：{format_ticks(session.current_position_ticks)}"
             f" / {format_ticks(session.runtime_ticks)}"
         ),
+        f"🕘 数据更新：{format_local_datetime(session.last_event_at)}",
     ]
 
     watched_ticks = 0
@@ -89,5 +112,5 @@ def build_playback_message(
         elif segment.kind == "rate":
             lines.append(f"⏩ 倍速播放：{html.escape(segment.detail or '')}")
 
-    lines.extend(["", f"🔥 实际观看：{format_duration_chinese(watched_ticks)}"])
+    lines.extend(["", f"🔥 有效观看片段合计：{format_duration_chinese(watched_ticks)}"])
     return "\n".join(lines)

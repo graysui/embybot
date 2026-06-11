@@ -85,10 +85,15 @@ class EmbyEvent(BaseModel):
         required = {
             "play_session_id": self.play_session_id,
             "session_id": self.session_id,
-            "item_id": self.item_id,
-            "item_name": self.item_name,
             "position_ticks": self.position_ticks,
         }
+        if self.event_type == EventType.PLAYBACK_START:
+            required.update(
+                {
+                    "item_id": self.item_id,
+                    "item_name": self.item_name,
+                }
+            )
         missing = [name for name, value in required.items() if value is None]
         if missing:
             raise ValueError(f"播放事件缺少字段：{', '.join(missing)}")

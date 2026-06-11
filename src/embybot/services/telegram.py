@@ -20,7 +20,11 @@ from embybot.config import Settings
 from embybot.db import repository
 from embybot.db.models import Account, PlaybackSession, SystemState
 from embybot.db.session import Database
-from embybot.formatting import build_playback_message, media_title
+from embybot.formatting import (
+    build_playback_message,
+    format_local_datetime,
+    media_title,
+)
 from embybot.schemas import EmbyEvent, EventType
 
 logger = logging.getLogger(__name__)
@@ -111,7 +115,7 @@ class TelegramService:
                 f"👤 账号：{html.escape(event.username or '')}",
                 f"📺 设备：{html.escape(event.device_name or event.client_name or '未知设备')}",
                 f"🌐 IP：{html.escape(event.remote_ip or '未知 IP')}",
-                f"🕘 时间：{event.occurred_at.astimezone().strftime('%Y-%m-%d %H:%M:%S')}",
+                f"🕘 时间：{format_local_datetime(event.occurred_at)}",
             ]
         )
         await self._send_admin(text)
@@ -237,7 +241,7 @@ class TelegramService:
                         server_info.get("server_name") or server_info.get("server_id") or "未知"
                     )
                 ),
-                f"🕘 最后心跳：{last_heartbeat.astimezone().strftime('%Y-%m-%d %H:%M:%S')}",
+                f"🕘 最后心跳：{format_local_datetime(last_heartbeat)}",
                 f"📤 最近队列：{server_info.get('queue_size', 0)} 个事件",
                 f"已连续 {self.settings.plugin_offline_seconds} 秒未收到插件心跳",
             ]
@@ -408,7 +412,8 @@ class TelegramService:
                 lines.append(
                     f"\n• {html.escape(session.username)} · "
                     f"{html.escape(media_title(session))}\n"
-                    f"  {state} · {html.escape(session.device_name or '未知设备')}"
+                    f"  {state} · {html.escape(session.device_name or '未知设备')}\n"
+                    f"  进度更新：{format_local_datetime(session.last_event_at)}"
                 )
             text = "\n".join(lines)
         await query.edit_message_text(
@@ -448,7 +453,8 @@ class TelegramService:
         rows = []
         for session in sessions:
             button_title = (
-                f"{session.started_at.strftime('%m-%d %H:%M')} {media_title(session)[:28]}"
+                f"{format_local_datetime(session.started_at)[5:16]} "
+                f"{media_title(session)[:28]}"
             )
             rows.append(
                 [
@@ -498,11 +504,11 @@ class TelegramService:
         lines = [
             "⚙️ <b>系统状态</b>",
             f"{'🟢' if online else '🔴'} Emby 插件：{'在线' if online else '离线或尚未连接'}",
-            f"🕘 最后心跳：{html.escape(states.get('plugin_last_heartbeat', '无'))}",
+            f"🕘 最后心跳：{format_local_datetime(states.get('plugin_last_heartbeat'), '无')}",
             f"📤 插件积压：{plugin_info.get('queue_size', 0)}",
             f"🤖 Telegram：{html.escape(states.get('telegram_last_status', '尚未发送'))}",
-            f"🚀 Python 启动：{html.escape(states.get('service_started_at', '未知'))}",
-            f"🧹 最近清理：{html.escape(states.get('last_cleanup', '尚未执行'))}",
+            f"🚀 Python 启动：{format_local_datetime(states.get('service_started_at'))}",
+            f"🧹 最近清理：{format_local_datetime(states.get('last_cleanup'), '尚未执行')}",
         ]
         await query.edit_message_text(
             "\n".join(lines),

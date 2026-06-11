@@ -8,8 +8,13 @@ from datetime import datetime
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from pydantic import ValidationError
 
-from embybot.errors import ExpiredEnvelopeError, InvalidEnvelopeError
+from embybot.errors import (
+    ExpiredEnvelopeError,
+    InvalidEnvelopeError,
+    InvalidEventPayloadError,
+)
 from embybot.schemas import EmbyEvent, EncryptedEnvelope
 
 
@@ -62,6 +67,19 @@ def decrypt_event(
             _aad(envelope.event_id, envelope.timestamp, envelope.version),
         )
         raw_event = json.loads(plaintext)
-        return EmbyEvent.model_validate(raw_event)
     except (InvalidTag, ValueError, json.JSONDecodeError) as exc:
         raise InvalidEnvelopeError() from exc
+
+    try:
+        return EmbyEvent.model_validate(raw_event)
+    except ValidationError as exc:
+        # 只记录字段路径，不记录账号、IP 等事件内容。
+        invalid_fields = []
+        for error in exc.errors():
+            field_path = ".".join(str(part) for part in error["loc"])
+            if field_path:
+                invalid_fields.append(field_path)
+                continue
+            validation_error = error.get("ctx", {}).get("error")
+            invalid_fields.append(str(validation_error or error["msg"]))
+        raise InvalidEventPayloadError(invalid_fields) from exc
