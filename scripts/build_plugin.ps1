@@ -1,10 +1,18 @@
 $ErrorActionPreference = "Stop"
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-$Dotnet = Join-Path $ProjectRoot ".tools\dotnet\dotnet.exe"
+$LocalDotnet = Join-Path $ProjectRoot ".tools\dotnet\dotnet.exe"
 
-if (-not (Test-Path $Dotnet)) {
-    throw "Local .NET SDK was not found in .tools\dotnet."
+# Prefer the project-local SDK, then fall back to dotnet from PATH.
+if (Test-Path $LocalDotnet) {
+    $Dotnet = $LocalDotnet
+}
+else {
+    $DotnetCommand = Get-Command dotnet -ErrorAction SilentlyContinue
+    if (-not $DotnetCommand) {
+        throw "No .NET SDK found. Install .NET 8 SDK first."
+    }
+    $Dotnet = $DotnetCommand.Source
 }
 
 & $Dotnet build `

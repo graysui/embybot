@@ -5,6 +5,12 @@ Emby 播放监控 → Telegram 通知系统，由两部分组成：
 - **Emby 插件**（C#）：监听播放事件，加密后推送到 Python 服务
 - **Python 服务**（Linux）：接收事件、记录轨迹、发送 Telegram 通知
 
+详细使用方法：
+
+- [完整使用手册](docs/user-guide.md)
+- [简版安装说明](docs/installation.md)
+- [系统设计文档](docs/superpowers/specs/2026-06-10-emby-telegram-monitor-design.md)
+
 ## 架构
 
 ```
@@ -29,9 +35,12 @@ Emby Server
 
 ### 2. 部署 Python 服务（Linux）
 
+先按照[完整使用手册](docs/user-guide.md#五部署-python-服务)将源码上传并解压到
+`/tmp/embybot-src`，然后运行：
+
 ```bash
-git clone <repo-url> /opt/embybot-src
-cd /opt/embybot-src
+# 进入已经上传并解压的源码目录
+cd /tmp/embybot-src
 
 # 生成共享密钥（插件与服务必须使用同一个密钥）
 python3 scripts/generate_shared_key.py
@@ -59,15 +68,15 @@ curl http://localhost:8765/health  # {"status":"ok"}
 
 1. 编译插件：
 
-   ```bash
-   cd plugin
-   dotnet publish EmbyBot.Plugin/EmbyBot.Plugin.csproj -c Release
+   ```powershell
+   # 在 Windows 项目根目录运行
+   .\scripts\build_plugin.ps1
    ```
 
-2. 将 `plugin/EmbyBot.Plugin/bin/Release/net8.0/publish/` 下的 dll 复制到 Emby 插件目录（通常为 `/var/lib/embyserver/plugins/`）
+2. 将 `dist\EmbyBot.Plugin.dll` 复制到 Emby 数据目录下面的 `plugins` 文件夹
 
 3. 重启 Emby Server，在后台 → 插件 → EmbyBot 填写：
-   - **服务地址**：`http://<Python服务IP>:8765`
+   - **服务地址**：`http://<Python服务IP>:8765/api/v1/events`
    - **共享密钥**：与 `EMBYBOT_SHARED_KEY` 相同的值
 
 ### 4. 本地开发（Windows）

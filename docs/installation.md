@@ -1,5 +1,9 @@
 # 安装说明
 
+本文是简版安装清单。第一次部署建议阅读：
+
+[EmbyBot 完整使用手册](user-guide.md)
+
 ## 一、准备 Telegram Bot
 
 1. 在 Telegram 中联系 `@BotFather`。
