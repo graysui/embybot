@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "embybot"
-version = "0.1.0"
+version = "0.1.1"
 description = "Emby 播放轨迹监控与 Telegram 通知服务"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 dependencies = [
     "aiosqlite==0.22.1",
     "cryptography==46.0.7",
@@ -40,7 +40,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ASYNC"]

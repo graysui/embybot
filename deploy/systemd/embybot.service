@@ -9,12 +9,12 @@ StartLimitBurst=5
 Type=simple
 User=embybot
 Group=embybot
-WorkingDirectory=/opt/embybot
+WorkingDirectory=/usr/local/lib/embybot
 EnvironmentFile=/etc/embybot/embybot.env
-ExecStart=/opt/embybot/.venv/bin/embybot
+ExecStart=/usr/local/lib/embybot/.venv/bin/python -m embybot
 
 # Python 主进程异常退出时，这个独立脚本仍能直接调用 Telegram API。
-ExecStopPost=/opt/embybot/.venv/bin/python /opt/embybot/scripts/notify_service_failure.py
+ExecStopPost=-/usr/local/lib/embybot/.venv/bin/python /usr/local/lib/embybot/scripts/notify_service_failure.py
 # 持续守护服务。使用 systemctl stop 主动停止时，systemd 不会强行拉起。
 Restart=always
 RestartSec=5

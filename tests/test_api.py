@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
+from embybot import __version__
 from embybot.config import Settings
 from embybot.crypto import encrypt_event
 from embybot.db.models import (
@@ -17,6 +18,8 @@ from embybot.db.models import (
 from embybot.main import create_app
 from embybot.schemas import EmbyEvent, EventType
 from embybot.trajectory import TICKS_PER_SECOND
+
+UTC = timezone.utc
 
 
 @pytest.mark.asyncio
@@ -55,6 +58,7 @@ async def test_api_accepts_encrypted_event_and_deduplicates(
         assert second.status_code == 202
         assert second.json()["data"]["duplicate"] is True
         assert health.json()["status"] == "ok"
+        assert health.json()["version"] == __version__
 
         database = app.state.container.database
         async with database.session_factory() as db:

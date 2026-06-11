@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 import uvicorn
 from fastapi import FastAPI, Request
@@ -21,6 +21,7 @@ from embybot.services.maintenance import MaintenanceService
 from embybot.services.telegram import TelegramService
 
 logger = logging.getLogger(__name__)
+UTC = timezone.utc
 
 
 @dataclass

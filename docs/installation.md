@@ -15,7 +15,7 @@
 通知服务器需要：
 
 - Linux，推荐 Ubuntu 24.04。
-- Python 3.12 或更高版本。
+- Python 3.10 或更高版本。
 - 可以访问 `https://api.telegram.org`。
 - 可以访问 Python Package Index，以便安装 wheel 的依赖。
 
@@ -29,9 +29,9 @@ sudo apt install -y python3 python3-venv python3-pip wget unzip curl
 下载并解压：
 
 ```bash
-wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.0.zip
-unzip embybot-linux-v0.1.0.zip
-cd embybot-linux-v0.1.0
+wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.1.zip
+unzip embybot-linux-v0.1.1.zip
+cd embybot-linux-v0.1.1
 ```
 
 生成共享密钥：
@@ -80,7 +80,7 @@ sudo systemctl status embybot --no-pager
 健康接口返回下面内容即为成功：
 
 ```json
-{"status":"ok","version":"0.1.0"}
+{"status":"ok","version":"0.1.1"}
 ```
 
 Python 程序由 Linux 的 `systemd` 在后台管理：

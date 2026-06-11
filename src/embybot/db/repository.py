@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,6 +18,8 @@ from embybot.db.models import (
 )
 from embybot.schemas import EmbyEvent, EventType
 from embybot.trajectory import TrajectoryResult, calculate_trajectory
+
+UTC = timezone.utc
 
 
 async def get_or_create_account(db: AsyncSession, event: EmbyEvent) -> Account:

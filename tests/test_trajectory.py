@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from embybot.schemas import EmbyEvent, EventType
 from embybot.trajectory import TICKS_PER_SECOND, calculate_trajectory
+
+UTC = timezone.utc
 
 
 def ticks(minutes: int, seconds: int = 0) -> int:

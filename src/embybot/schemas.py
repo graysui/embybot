@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
-from enum import StrEnum
+from datetime import datetime, timezone
+from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+UTC = timezone.utc
 
-class EventType(StrEnum):
+
+class EventType(str, Enum):
     LOGIN = "login"
     PLAYBACK_START = "playback_start"
     PLAYBACK_PROGRESS = "playback_progress"

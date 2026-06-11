@@ -3,7 +3,7 @@ from __future__ import annotations
 import html
 import json
 import logging
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import select
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
@@ -24,6 +24,7 @@ from embybot.formatting import build_playback_message, media_title
 from embybot.schemas import EmbyEvent, EventType
 
 logger = logging.getLogger(__name__)
+UTC = timezone.utc
 
 TOGGLE_FIELDS = {
     "login": ("monitor_login", "新来源登录"),

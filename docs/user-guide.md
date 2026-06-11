@@ -69,7 +69,7 @@ Telegram Bot = 通知窗口
 | 服务器 | 用途 | 必要条件 |
 |---|---|---|
 | Emby 服务器 | 运行 Emby 和 C# 插件 | Emby Server `4.9.1.90`，有管理员权限 |
-| 通知服务器 | 运行 Python 服务 | 推荐 Ubuntu 24.04，Python 3.12 或更高 |
+| 通知服务器 | 运行 Python 服务 | 推荐 Ubuntu 22.04 或更高，Python 3.10 或更高 |
 
 两台服务器可以不在同一个网络，但 Emby 服务器必须能访问：
 
@@ -89,7 +89,7 @@ https://api.telegram.org
 
 ```text
 Ubuntu 24.04 LTS
-Python 3.12+
+Python 3.10+
 至少 1 核 CPU
 至少 512 MB 内存
 至少 1 GB 可用磁盘
@@ -106,7 +106,7 @@ Python 3.12+
 python3 --version
 ```
 
-需要看到 `Python 3.12` 或更高版本。
+需要看到 `Python 3.10` 或更高版本。
 
 如果版本低于 3.12，请先升级操作系统的 Python。不要删除系统自带 Python。
 
@@ -214,13 +214,13 @@ HhHkExampleBase64KeyDoNotUseThisValue1234567890=
 
 ```bash
 # 下载 GitHub Release 中已经构建好的 Linux 安装包
-wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.0.zip
+wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.1.zip
 
 # 解压安装包
-unzip embybot-linux-v0.1.0.zip
+unzip embybot-linux-v0.1.1.zip
 
 # 进入解压后的目录
-cd embybot-linux-v0.1.0
+cd embybot-linux-v0.1.1
 ```
 
 目录中已经包含 Python wheel、systemd 服务和安装脚本。
@@ -243,8 +243,8 @@ sudo bash install.sh
 安装脚本会创建：
 
 ```text
-/opt/embybot                 程序文件
-/opt/embybot/.venv           Python 虚拟环境
+/usr/local/lib/embybot                 程序文件
+/usr/local/lib/embybot/.venv           Python 虚拟环境
 /etc/embybot/embybot.env     配置和密钥
 /var/lib/embybot             SQLite 数据库和运行数据
 ```
@@ -329,7 +329,7 @@ sudo bash install.sh
 安装脚本会自动：
 
 1. 创建 `embybot` 系统用户。
-2. 把程序复制到 `/opt/embybot`。
+2. 把程序复制到 `/usr/local/lib/embybot`。
 3. 创建 Python 虚拟环境。
 4. 安装固定版本的 Python 依赖。
 5. 安装 `systemd` 服务。
@@ -362,7 +362,7 @@ curl http://127.0.0.1:8765/health
 正常返回：
 
 ```json
-{"status":"ok","version":"0.1.0"}
+{"status":"ok","version":"0.1.1"}
 ```
 
 ## 六、检查网络和防火墙
@@ -404,7 +404,7 @@ curl http://通知服务器公网IP:8765/health
 如果返回：
 
 ```json
-{"status":"ok","version":"0.1.0"}
+{"status":"ok","version":"0.1.1"}
 ```
 
 说明两台服务器网络已经打通。
@@ -1256,7 +1256,7 @@ sudo systemctl daemon-reload
 
 ```bash
 # 删除程序文件
-sudo rm -rf /opt/embybot
+sudo rm -rf /usr/local/lib/embybot
 ```
 
 配置和数据库建议先备份。确认不要历史后再删除：

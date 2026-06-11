@@ -20,7 +20,7 @@ class Database:
 
     def __init__(self, database_url: str):
         if database_url.startswith("sqlite"):
-            # Python 3.12 已弃用 sqlite3 默认日期适配器，显式注册可避免未来行为变化。
+            # 显式注册日期适配器，避免不同 Python 版本的 SQLite 默认行为产生差异。
             sqlite3.register_adapter(datetime, lambda value: value.isoformat())
         self.engine: AsyncEngine = create_async_engine(database_url, pool_pre_ping=True)
         self.session_factory = async_sessionmaker(self.engine, expire_on_commit=False)

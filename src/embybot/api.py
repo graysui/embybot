@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Request, status
 
+from embybot import __version__
 from embybot.crypto import decrypt_event
 from embybot.schemas import DataResponse, EncryptedEnvelope, EventAccepted
 
@@ -13,7 +14,7 @@ async def health(request: Request) -> dict:
     container = request.app.state.container
     async with container.database.session_factory() as db:
         await db.connection()
-    return {"status": "ok", "version": "0.1.0"}
+    return {"status": "ok", "version": __version__}
 
 
 @router.post(

@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
 from embybot.crypto import decrypt_event, encrypt_event
 from embybot.errors import ExpiredEnvelopeError, InvalidEnvelopeError
 from embybot.schemas import EmbyEvent, EventType
+
+UTC = timezone.utc
 
 
 def heartbeat(now: datetime) -> EmbyEvent:
