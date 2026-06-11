@@ -2,6 +2,8 @@
 Description=EmbyBot Telegram notification service
 After=network-online.target
 Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
 
 [Service]
 Type=simple
@@ -13,8 +15,10 @@ ExecStart=/opt/embybot/.venv/bin/embybot
 
 # Python 主进程异常退出时，这个独立脚本仍能直接调用 Telegram API。
 ExecStopPost=/opt/embybot/.venv/bin/python /opt/embybot/scripts/notify_service_failure.py
-Restart=on-failure
+# 持续守护服务。使用 systemctl stop 主动停止时，systemd 不会强行拉起。
+Restart=always
 RestartSec=5
+TimeoutStopSec=30
 
 StateDirectory=embybot
 StateDirectoryMode=0750

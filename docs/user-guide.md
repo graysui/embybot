@@ -23,7 +23,7 @@ Telegram Bot = 通知窗口
 4. [生成共享密钥](#四生成共享密钥)
 5. [部署 Python 服务](#五部署-python-服务)
 6. [检查网络和防火墙](#六检查网络和防火墙)
-7. [构建 Emby 插件](#七构建-emby-插件)
+7. [下载 Emby 插件](#七下载-emby-插件)
 8. [安装和配置 Emby 插件](#八安装和配置-emby-插件)
 9. [第一次联调](#九第一次联调)
 10. [使用 Telegram 菜单](#十使用-telegram-菜单)
@@ -184,11 +184,11 @@ Id: 123456789
 - Python 服务用它解密。
 - 两边必须完全一致。
 
-在项目目录运行：
+在任意安装了 Python 3 的电脑上运行：
 
 ```bash
-# 生成随机的 32 字节 AES-256 密钥
-python3 scripts/generate_shared_key.py
+# 生成随机的 32 字节 AES-256 密钥，并转换为 Base64 文本
+python3 -c "import base64,secrets; print(base64.b64encode(secrets.token_bytes(32)).decode())"
 ```
 
 会得到类似：
@@ -206,49 +206,30 @@ HhHkExampleBase64KeyDoNotUseThisValue1234567890=
 
 ## 五、部署 Python 服务
 
-### 5.1 把项目上传到通知服务器
+### 5.1 下载预构建安装包
 
-如果项目还没有远程 Git 仓库，可以在 Windows 项目目录运行：
+普通用户不需要下载源码，也不需要自己构建 Python 包。
 
-```powershell
-# 把当前 Git 提交打包为 zip，不包含 .venv、密钥和编译缓存
-git archive --format=zip --output=embybot-source.zip HEAD
-
-# 上传到通知服务器；请替换用户名和服务器 IP
-scp .\embybot-source.zip root@通知服务器IP:/tmp/
-```
-
-然后登录通知服务器：
+在通知服务器运行：
 
 ```bash
-# 登录通知服务器
-ssh root@通知服务器IP
+# 下载 GitHub Release 中已经构建好的 Linux 安装包
+wget https://github.com/graysui/embybot/releases/latest/download/embybot-linux-v0.1.0.zip
 
-# 建立临时源码目录
-mkdir -p /tmp/embybot-src
+# 解压安装包
+unzip embybot-linux-v0.1.0.zip
 
-# 解压源码
-unzip /tmp/embybot-source.zip -d /tmp/embybot-src
-
-# 进入源码目录
-cd /tmp/embybot-src
+# 进入解压后的目录
+cd embybot-linux-v0.1.0
 ```
 
-如果以后把项目放到了 GitHub 或其他 Git 服务，也可以直接：
-
-```bash
-# 把地址替换为你的真实仓库地址
-git clone 你的仓库地址 /tmp/embybot-src
-
-# 进入源码目录
-cd /tmp/embybot-src
-```
+目录中已经包含 Python wheel、systemd 服务和安装脚本。
 
 ### 5.2 第一次运行安装脚本
 
 ```bash
 # 创建系统用户、程序目录和配置模板
-sudo bash scripts/install_linux.sh
+sudo bash install.sh
 ```
 
 第一次运行通常会显示：
@@ -342,7 +323,7 @@ sudo ls -l /etc/embybot/embybot.env
 
 ```bash
 # 安装依赖、注册 systemd 并启动服务
-sudo bash scripts/install_linux.sh
+sudo bash install.sh
 ```
 
 安装脚本会自动：
@@ -354,6 +335,9 @@ sudo bash scripts/install_linux.sh
 5. 安装 `systemd` 服务。
 6. 设置开机启动。
 7. 启动 EmbyBot。
+
+安装后由 Linux 的 `systemd` 持续管理 Python 程序。关闭 SSH 窗口不会停止服务；
+服务器重启后会自动启动；程序意外退出时会等待 5 秒再自动重启。
 
 ### 5.6 检查服务状态
 
@@ -433,7 +417,7 @@ curl http://通知服务器公网IP:8765/health
 4. 填写的是不是通知服务器公网 IP。
 5. 运营商或机房是否屏蔽了端口。
 
-## 七、构建 Emby 插件
+## 七、下载 Emby 插件
 
 插件目标版本：
 
@@ -442,51 +426,22 @@ Emby Server 4.9.1.90
 .NET 8
 ```
 
-### 7.1 安装 .NET 8 SDK
+打开：
 
-在 Windows PowerShell 运行：
+[GitHub 最新版本下载页面](https://github.com/graysui/embybot/releases/latest)
 
-```powershell
-# 查看是否已经安装 .NET SDK
-dotnet --version
-```
-
-如果显示 `8.x.x`，可以继续。
-
-如果提示找不到命令，请安装 Microsoft .NET 8 SDK。注意是 **SDK**，不是只有 Runtime。
-
-### 7.2 运行构建脚本
-
-在项目根目录运行：
-
-```powershell
-# 编译插件，并复制到 dist 目录
-.\scripts\build_plugin.ps1
-```
-
-成功后会生成：
+下载：
 
 ```text
-dist\EmbyBot.Plugin.dll
+EmbyBot.Plugin.dll
 ```
 
-构建脚本会：
+这个文件已经构建完成。普通用户不需要安装 .NET SDK，也不需要运行编译命令。
 
-1. 优先使用项目中的 `.tools\dotnet\dotnet.exe`。
-2. 如果项目内没有 SDK，则使用系统安装的 `dotnet`。
-3. 使用 Release 模式编译。
-4. 把最终 DLL 复制到 `dist`。
-
-### 7.3 构建失败时检查
-
-运行：
+如果你是开发者并修改了 C# 插件源码，才需要在项目根目录运行：
 
 ```powershell
-# 确认 SDK 列表中存在 8.x
-dotnet --list-sdks
-
-# 直接编译插件，查看更完整的错误
-dotnet build .\plugin\EmbyBot.Plugin\EmbyBot.Plugin.csproj -c Release
+.\scripts\build_plugin.ps1
 ```
 
 ## 八、安装和配置 Emby 插件
@@ -514,7 +469,7 @@ Emby 数据目录/
 将下面的文件：
 
 ```text
-dist\EmbyBot.Plugin.dll
+EmbyBot.Plugin.dll
 ```
 
 复制到：
@@ -948,14 +903,14 @@ sudo ls -lh /var/lib/embybot/embybot.db
 
 ### 14.1 升级 Python 服务
 
-先把新版本源码上传到通知服务器，然后：
+从 GitHub Release 下载并解压新版 Linux 安装包，然后：
 
 ```bash
-# 进入新版本源码目录
-cd /tmp/embybot-src
+# 进入新版本安装包目录
+cd embybot-linux-v新版本号
 
 # 脚本会保留 /etc/embybot 配置和 /var/lib/embybot 数据库
-sudo bash scripts/install_linux.sh
+sudo bash install.sh
 ```
 
 升级后检查：
@@ -973,9 +928,9 @@ sudo journalctl -u embybot -n 50 --no-pager
 
 ### 14.2 升级 Emby 插件
 
-1. 重新运行 `scripts/build_plugin.ps1`。
-2. 停止或重启 Emby。
-3. 用新的 `EmbyBot.Plugin.dll` 覆盖旧文件。
+1. 从 GitHub Release 下载新的 `EmbyBot.Plugin.dll`。
+2. 停止 Emby。
+3. 用新 DLL 覆盖旧文件。
 4. 重启 Emby。
 5. 在 Telegram 系统状态中检查心跳恢复。
 
