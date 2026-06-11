@@ -42,4 +42,3 @@ cp /opt/embybot/deploy/systemd/embybot.service /etc/systemd/system/embybot.servi
 systemctl daemon-reload
 systemctl enable --now embybot.service
 systemctl --no-pager --full status embybot.service
-

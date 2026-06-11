@@ -43,4 +43,3 @@ public sealed class EventEncryptionTests
         Assert.Equal("4.9.1.90", json.RootElement.GetProperty("server_version").GetString());
     }
 }
-

@@ -27,4 +27,3 @@ public sealed class ProgressLimiter
 
     public void Remove(string playSessionId) => _lastSent.TryRemove(playSessionId, out _);
 }
-

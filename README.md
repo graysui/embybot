@@ -33,4 +33,3 @@ EmbyBot 由两部分组成：
 5. 浏览器打开 `http://localhost:8765/health`，看到 `status: ok` 表示服务正常。
 
 > `.env` 包含密钥，已经被 Git 忽略，不要提交到仓库。
-

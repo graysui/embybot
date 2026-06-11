@@ -26,4 +26,3 @@ ReadWritePaths=/var/lib/embybot
 
 [Install]
 WantedBy=multi-user.target
-

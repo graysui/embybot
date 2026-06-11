@@ -19,4 +19,3 @@ public sealed class EncryptedEnvelope
     [JsonPropertyName("ciphertext")]
     public required string Ciphertext { get; init; }
 }
-
