@@ -1,19 +1,27 @@
 from __future__ import annotations
 
+import logging
+
 from fastapi import APIRouter, Request, status
+from sqlalchemy.exc import SQLAlchemyError
 
 from embybot import __version__
 from embybot.crypto import decrypt_event
 from embybot.schemas import DataResponse, EncryptedEnvelope, EventAccepted
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
 @router.get("/health")
 async def health(request: Request) -> dict:
     container = request.app.state.container
-    async with container.database.session_factory() as db:
-        await db.connection()
+    try:
+        async with container.database.session_factory() as db:
+            await db.connection()
+    except SQLAlchemyError as exc:
+        logger.error("健康检查时数据库连接失败：%s", exc)
+        return {"status": "error", "version": __version__, "detail": "数据库连接失败"}
     return {"status": "ok", "version": __version__}
 
 
