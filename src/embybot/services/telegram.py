@@ -195,7 +195,11 @@ class TelegramService:
                     session.telegram_last_edit_at = now
                     await db.commit()
             except TelegramError:
-                logger.exception("编辑 Telegram 播放消息失败")
+                logger.exception(
+                    "编辑 Telegram 播放消息失败 (message_id=%s, session=%s)",
+                    session.telegram_message_id,
+                    play_session_id,
+                )
                 await repository.set_system_state(db, "telegram_last_status", "error")
                 await db.commit()
 
@@ -499,7 +503,11 @@ class TelegramService:
         async with self.database.session_factory() as db:
             result = await db.execute(select(SystemState))
             states = {item.key: item.value for item in result.scalars()}
-        plugin_info = json.loads(states.get("plugin_info", "{}"))
+        try:
+            plugin_info = json.loads(states.get("plugin_info", "{}"))
+        except (json.JSONDecodeError, TypeError):
+            logger.warning("插件信息 JSON 解析失败，使用空字典")
+            plugin_info = {}
         online = states.get("plugin_online") == "true"
         lines = [
             "⚙️ <b>系统状态</b>",
