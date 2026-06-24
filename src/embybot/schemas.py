@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-UTC = timezone.utc
+from embybot import UTC
 
 
 class EventType(str, Enum):

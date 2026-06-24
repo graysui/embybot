@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+from embybot import UTC
 from embybot.formatting import format_local_datetime
 
-UTC = timezone.utc
 CHINA_STANDARD_TIME = timezone(timedelta(hours=8))
 
 

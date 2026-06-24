@@ -3,7 +3,7 @@ from __future__ import annotations
 import html
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy import select
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
@@ -16,6 +16,7 @@ from telegram.ext import (
     ContextTypes,
 )
 
+from embybot import UTC
 from embybot.config import Settings
 from embybot.db import repository
 from embybot.db.models import Account, PlaybackSession, SystemState
@@ -28,7 +29,6 @@ from embybot.formatting import (
 from embybot.schemas import EmbyEvent, EventType
 
 logger = logging.getLogger(__name__)
-UTC = timezone.utc
 
 TOGGLE_FIELDS = {
     "login": ("monitor_login", "新来源登录"),
@@ -340,10 +340,13 @@ class TelegramService:
         elif data == "menu:status":
             await self._show_status(query)
 
-    async def _show_accounts(self, query) -> None:
+    async def _list_accounts(self) -> list[Account]:
         async with self.database.session_factory() as db:
             result = await db.execute(select(Account).order_by(Account.username))
-            accounts = list(result.scalars())
+            return list(result.scalars())
+
+    async def _show_accounts(self, query) -> None:
+        accounts = await self._list_accounts()
         rows = [
             [InlineKeyboardButton(f"👤 {item.username}", callback_data=f"account:{item.id}")]
             for item in accounts
@@ -425,9 +428,7 @@ class TelegramService:
         )
 
     async def _show_history_accounts(self, query) -> None:
-        async with self.database.session_factory() as db:
-            result = await db.execute(select(Account).order_by(Account.username))
-            accounts = list(result.scalars())
+        accounts = await self._list_accounts()
         rows = [
             [InlineKeyboardButton(item.username, callback_data=f"history:{item.id}")]
             for item in accounts

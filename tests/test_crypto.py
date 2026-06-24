@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import base64
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 import pytest
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from embybot import UTC
 from embybot.crypto import decrypt_event, encrypt_event
 from embybot.errors import (
     ExpiredEnvelopeError,
@@ -14,8 +15,6 @@ from embybot.errors import (
     InvalidEventPayloadError,
 )
 from embybot.schemas import EmbyEvent, EncryptedEnvelope, EventType
-
-UTC = timezone.utc
 
 
 def heartbeat(now: datetime) -> EmbyEvent:

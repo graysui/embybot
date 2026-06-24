@@ -3,14 +3,14 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
+from embybot import UTC
 from embybot.config import Settings
 from embybot.db import repository
 from embybot.db.session import Database
 
 logger = logging.getLogger(__name__)
-UTC = timezone.utc
 
 
 class MaintenanceService:

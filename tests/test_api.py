@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 
 import pytest
+from conftest import ticks
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from embybot import __version__
+from embybot import UTC, __version__
 from embybot.config import Settings
 from embybot.crypto import encrypt_event
 from embybot.db.models import (
@@ -17,9 +18,6 @@ from embybot.db.models import (
 )
 from embybot.main import create_app
 from embybot.schemas import EmbyEvent, EventType
-from embybot.trajectory import TICKS_PER_SECOND
-
-UTC = timezone.utc
 
 
 @pytest.mark.asyncio
@@ -80,9 +78,6 @@ async def test_full_encrypted_playback_pipeline(
     )
     app = create_app(settings)
     started = datetime(2026, 6, 10, 12, 0, tzinfo=UTC)
-
-    def ticks(minutes: int, seconds: int = 0) -> int:
-        return (minutes * 60 + seconds) * TICKS_PER_SECOND
 
     def event(event_type: EventType, when: datetime, position: int) -> EmbyEvent:
         return EmbyEvent(
