@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = Field(default=8765, ge=1, le=65535)
     log_level: str = "INFO"
+    enable_docs: bool = False
     request_max_age_seconds: int = Field(default=300, ge=30, le=3600)
     plugin_offline_seconds: int = Field(default=90, ge=30, le=3600)
     history_retention_days: int = Field(default=30, ge=1, le=3650)

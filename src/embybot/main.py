@@ -69,8 +69,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="EmbyBot",
         version=__version__,
         lifespan=lifespan,
-        docs_url="/docs",
+        docs_url="/docs" if resolved_settings.enable_docs else None,
         redoc_url=None,
+        openapi_url="/openapi.json" if resolved_settings.enable_docs else None,
     )
     app.state.container = container
     app.include_router(router)
@@ -78,16 +79,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.middleware("http")
     async def reject_oversized_requests(request: Request, call_next):
         content_length = request.headers.get("content-length")
-        if content_length and int(content_length) > 256 * 1024:
-            return JSONResponse(
-                status_code=413,
-                content={
-                    "error": {
-                        "code": "request_too_large",
-                        "message": "请求内容过大",
-                    }
-                },
-            )
+        if content_length:
+            try:
+                length = int(content_length)
+            except ValueError:
+                return JSONResponse(
+                    status_code=400,
+                    content={
+                        "error": {
+                            "code": "invalid_content_length",
+                            "message": "Content-Length 格式无效",
+                        }
+                    },
+                )
+            if length > 256 * 1024:
+                return JSONResponse(
+                    status_code=413,
+                    content={
+                        "error": {
+                            "code": "request_too_large",
+                            "message": "请求内容过大",
+                        }
+                    },
+                )
         return await call_next(request)
 
     @app.exception_handler(AppError)
