@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import html
-from datetime import datetime, timezone, tzinfo
+from datetime import datetime, tzinfo
 
+from embybot import UTC
 from embybot.db.models import PlaybackSession, TrajectorySegment
 from embybot.trajectory import TICKS_PER_SECOND
-
-UTC = timezone.utc
 
 
 def format_local_datetime(
@@ -28,19 +27,22 @@ def format_local_datetime(
     return parsed.astimezone(target_timezone).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def format_ticks(ticks: int | None) -> str:
+def _ticks_to_hms(ticks: int | None) -> tuple[int, int, int]:
     total_seconds = max(0, int((ticks or 0) / TICKS_PER_SECOND))
     hours, remainder = divmod(total_seconds, 3600)
     minutes, seconds = divmod(remainder, 60)
+    return hours, minutes, seconds
+
+
+def format_ticks(ticks: int | None) -> str:
+    hours, minutes, seconds = _ticks_to_hms(ticks)
     if hours:
         return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
     return f"{minutes:02d}:{seconds:02d}"
 
 
 def format_duration_chinese(ticks: int) -> str:
-    total_seconds = max(0, int(ticks / TICKS_PER_SECOND))
-    hours, remainder = divmod(total_seconds, 3600)
-    minutes, seconds = divmod(remainder, 60)
+    hours, minutes, seconds = _ticks_to_hms(ticks)
     parts: list[str] = []
     if hours:
         parts.append(f"{hours}小时")

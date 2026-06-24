@@ -3,14 +3,14 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
 
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from embybot import __version__
+from embybot import UTC, __version__
 from embybot.api import router
 from embybot.config import Settings, get_settings
 from embybot.db import repository
@@ -21,7 +21,6 @@ from embybot.services.maintenance import MaintenanceService
 from embybot.services.telegram import TelegramService
 
 logger = logging.getLogger(__name__)
-UTC = timezone.utc
 
 
 @dataclass
@@ -75,19 +74,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.container = container
     app.include_router(router)
 
+    def _error_response(status_code: int, code: str, message: str, **extra) -> JSONResponse:
+        body: dict = {"code": code, "message": message}
+        body.update(extra)
+        return JSONResponse(status_code=status_code, content={"error": body})
+
     @app.middleware("http")
     async def reject_oversized_requests(request: Request, call_next):
         content_length = request.headers.get("content-length")
         if content_length and int(content_length) > 256 * 1024:
-            return JSONResponse(
-                status_code=413,
-                content={
-                    "error": {
-                        "code": "request_too_large",
-                        "message": "请求内容过大",
-                    }
-                },
-            )
+            return _error_response(413, "request_too_large", "请求内容过大")
         return await call_next(request)
 
     @app.exception_handler(AppError)
@@ -101,25 +97,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             request.client.host if request.client else "unknown",
             field_text,
         )
-        return JSONResponse(
-            status_code=exc.status_code,
-            content={"error": {"code": exc.code, "message": str(exc)}},
-        )
+        return _error_response(exc.status_code, exc.code, str(exc))
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(
         _request: Request,
         exc: RequestValidationError,
     ) -> JSONResponse:
-        return JSONResponse(
-            status_code=422,
-            content={
-                "error": {
-                    "code": "validation_error",
-                    "message": "请求数据格式不正确",
-                    "details": exc.errors(),
-                }
-            },
+        return _error_response(
+            422, "validation_error", "请求数据格式不正确", details=exc.errors()
         )
 
     @app.exception_handler(Exception)
@@ -128,15 +114,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         exc: Exception,
     ) -> JSONResponse:
         logger.exception("未处理的服务异常", exc_info=exc)
-        return JSONResponse(
-            status_code=500,
-            content={
-                "error": {
-                    "code": "internal_error",
-                    "message": "服务内部发生错误",
-                }
-            },
-        )
+        return _error_response(500, "internal_error", "服务内部发生错误")
 
     return app
 
